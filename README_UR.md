@@ -1,0 +1,72 @@
+# Digital Khata: istemal aur install ki hidayat (Roman Urdu)
+
+Yeh ek installable web app (PWA) hai. Phone ki home screen par apne icon ke saath khulti hai.
+Hisaab Supabase (free plan) mein mehfooz hota hai. Koi paid plan nahi chahiye.
+
+## Is folder mein kya hai
+- `index.html`, `css/`, `js/`, `icons/`, `manifest.webmanifest`, `sw.js`: poori app.
+- `supabase/schema.sql`: database ke tables, hisaab ka view aur security qawaid.
+- `js/config.js`: aap ka Supabase URL aur public key (pehle se lagi hui).
+
+## Qadam 1: Database banayein (Supabase, ek baar)
+1. supabase.com par apna project `digital-khata` kholein.
+2. Left menu mein **SQL Editor** -> **New query**.
+3. `supabase/schema.sql` ki poori file kholein, sab copy karein, SQL Editor mein paste karein, **Run** dabayein.
+4. Neeche "Success. No rows returned" aana chahiye. (Dobara chalane se koi nuqsan nahi.)
+5. **Table Editor** mein `customers`, `transactions`, `payments` nazar aane chahiyen.
+6. **Authentication -> Users** mein sirf aap ka ek user hona chahiye. Naye sign-up band rakhein
+   (Authentication -> Sign In / Providers mein "Allow new users to sign up" band).
+
+## Qadam 2: App ko GitHub par rakhein (GitHub Desktop)
+1. GitHub Desktop -> **File -> New repository**. Naam `khata`. Local path koi bhi folder.
+2. Is zip ki **saari files aur folders** (sirf `README_UR.md` chhod sakte hain) us repository folder mein copy karein.
+   `index.html` seedha repository ke andar honi chahiye, kisi aur folder ke andar nahi.
+3. GitHub Desktop mein **Commit to main**, phir **Publish repository**.
+   **"Keep this code private" ka tick hata dein** (free hosting ke liye repository public chahiye).
+   Public hone se hisaab ko koi khatra nahi: hisaab GitHub par nahi, Supabase mein hai.
+4. github.com par apni repository kholein -> **Settings -> Pages** -> Branch: `main`, folder: `/ (root)` -> **Save**.
+5. 1 se 3 minute baad link ban jayega: `https://AAPKA-USERNAME.github.io/khata/`
+   (GitHub ki free shartein dekh lein: mere ilm ke mutabiq public repository par Pages free hai.)
+
+## Qadam 3: Phone mein install
+1. Android Chrome mein woh link kholein.
+2. Chrome ke menu (teen nuqte) -> **Install app** ya **Add to Home screen**.
+3. Home screen par "کھاتہ" ka icon aa jayega.
+
+## Pehli baar istemal
+1. Email aur password (jo Supabase mein malik ke liye banaya) **sirf ek baar** likhein.
+2. 4 ya 6 hindson ka PIN banayein. Aaj ke baad roz sirf PIN.
+3. **Settings -> Hifazat ki jaanch -> Jaanch karein.** Tick wala sabz paigham aana chahiye.
+   **Is ke baad hi asli hisaab daalein.**
+4. Purani copy ka hisaab: **Naya gahak** banate waqt "Pichla hisaab" mein baqi raqam likhein.
+
+## Roz ka kaam
+- Customer ke naam par tap -> uski poori sheet.
+- **Maal likhein**: chiz, miqdaar, rate. Total khud banta hai. Chahein to usi waqt di hui raqam bhi likhein.
+- **Raqam wasool karein**: jama ki raqam. Baqi khud update hota hai.
+- Kisi line par tap karke tabdeel ya mita sakte hain. Mitane se pehle poochha jata hai, aur entry asal mein
+  mitati nahi (chhup jati hai).
+- Agar customer zyada paisay de de to "Advance" (neela) dikhta hai.
+
+## Backup (zaroori)
+Free plan mein Supabase khud backup nahi banata. **Hafte mein ek baar** Settings -> Backup se
+"Mukammal backup (JSON)" aur "Excel/CSV" bana kar WhatsApp ya email par bhej lein.
+
+## Sachchi baatein (hudood)
+- **Internet chahiye.** Bina internet ke app khulti hai lekin hisaab nahi dikhta aur entry nahi hoti.
+  Saaf "dobara koshish" ka paigham aata hai.
+- **7 din na chalane par free project ruk jata hai.** Data nahi jata. Supabase email bhejta hai;
+  dashboard mein "Resume project" dabayein. Lambi chhutti se pehle app ek baar khol lein.
+- **PIN ek lock hai.** Phone mein sirf encrypted login rakha hota hai. Agar koi aap ka phone le kar technical
+  tareeqon se andar ka data nikale to 4 ہندسوں ka PIN zor se toda ja sakta hai. 6 ہندسے behtar hain.
+  Phone kho jaye to Supabase -> Authentication -> Users mein apne user ka password badal dein.
+- **Fingerprint unlock nahi** (web app mein mushkil hai).
+- **Awaz se entry (Urdu voice)** is version mein nahi hai.
+- Customer ko mitane ka option nahi (hisaab ka record bachane ke liye).
+
+## Update karna
+Files badlein -> GitHub Desktop mein **Commit** aur **Push origin**. Phone par app agli baar internet se nayi ho jati hai.
+
+## Kabhi na karein
+- Supabase ki **secret / service_role key** kisi file ya GitHub par na likhein.
+- Database ka password kisi ko na dein.
