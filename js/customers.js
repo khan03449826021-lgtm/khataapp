@@ -96,8 +96,9 @@ export async function customerForm(ctx, id) {
       const created = await db.createCustomer(data);
       if (opening > 0) {
         try {
-          await db.createTransaction(created.id, {
-            tx_date: todayISO(), product_name: t('opening_name'), quantity: 1, unit_price: opening, initial_paid: 0,
+          const bill = await db.createBill(created.id, { bill_date: todayISO(), note: null });
+          await db.createTransaction(created.id, bill.id, {
+            tx_date: todayISO(), product_name: 'Opening balance', product_name_ur: 'پچھلا حساب', quantity: 1, unit_price: opening, initial_paid: 0,
           });
         } catch {
           toast(t('opening_failed'), 'err');

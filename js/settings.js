@@ -11,19 +11,20 @@ const BOM_JSON = 'application/json';
 
 function ledgerCSV(d) {
   const cust = new Map(d.customers.map((c) => [c.id, c]));
-  const rows = [[t('csv_customer'), t('phone'), t('col_date'), t('col_type'), t('col_product'), t('col_qty'), t('col_price'), t('col_total'), t('col_paid')]];
+  const rows = [[t('csv_customer'), t('phone'), t('col_date'), t('col_type'), t('bill'), t('col_product'), 'Urdu', t('col_qty'), t('col_price'), t('col_total'), t('col_paid')]];
   const lines = [];
+  const billNo = new Map((d.bills || []).map((b) => [b.id, b.bill_no]));
   for (const x of d.transactions) {
     if (x.is_deleted) continue;
     const c = cust.get(x.customer_id) || {};
     lines.push({ name: c.name || '', phone: c.phone || '', date: x.tx_date, created: x.created_at,
-      row: [c.name || '', c.phone || '', x.tx_date, t('csv_purchase'), x.product_name, x.quantity, x.unit_price, x.total_amount, x.initial_paid || 0] });
+      row: [c.name || '', c.phone || '', x.tx_date, t('csv_purchase'), billNo.get(x.bill_id) ?? '', x.product_name, x.product_name_ur || '', x.quantity, x.unit_price, x.total_amount, x.initial_paid || 0] });
   }
   for (const p of d.payments) {
     if (p.is_deleted) continue;
     const c = cust.get(p.customer_id) || {};
     lines.push({ name: c.name || '', phone: c.phone || '', date: p.pay_date, created: p.created_at,
-      row: [c.name || '', c.phone || '', p.pay_date, t('csv_payment'), p.note || '', '', '', '', p.amount] });
+      row: [c.name || '', c.phone || '', p.pay_date, t('csv_payment'), billNo.get(p.bill_id) ?? '', p.note || '', '', '', '', '', p.amount] });
   }
   lines.sort((a, b) => a.name.localeCompare(b.name) || a.date.localeCompare(b.date) || a.created.localeCompare(b.created));
   return toCSV([...rows, ...lines.map((l) => l.row)]);

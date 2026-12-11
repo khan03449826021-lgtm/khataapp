@@ -1,10 +1,10 @@
 // App ki files phone mein rakhta hai taake app bina internet ke khul sake.
 // (Hisaab ka data hamesha internet se aata hai, yahan nahi rakha jata.)
-const CACHE = 'khata-v1';
+const CACHE = 'khata-v3';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/app.js', 'js/api.js', 'js/auth.js', 'js/config.js', 'js/customers.js', 'js/dashboard.js',
-  'js/db.js', 'js/i18n.js', 'js/khata.js', 'js/lock.js', 'js/payments.js', 'js/settings.js',
+  'js/db.js', 'js/i18n.js', 'js/khata.js', 'js/lock.js', 'js/payments.js', 'js/products.js', 'js/settings.js',
   'js/ui.js', 'js/util.js',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];

@@ -103,3 +103,5 @@ export const isRTL = () => getLang() === 'ur';
 // Form ka ek khana: label + input
 export const field = (label, inputHTML, hint = '') =>
   `<label class="field"><span class="field-label">${esc(label)}</span>${inputHTML}${hint ? `<small class="hint">${esc(hint)}</small>` : ''}</label>`;
+
+export const billLabel = (b) => `${t('bill')} ${b.bill_no}`;

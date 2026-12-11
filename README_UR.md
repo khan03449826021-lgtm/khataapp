@@ -70,3 +70,17 @@ Files badlein -> GitHub Desktop mein **Commit** aur **Push origin**. Phone par a
 ## Kabhi na karein
 - Supabase ki **secret / service_role key** kisi file ya GitHub par na likhein.
 - Database ka password kisi ko na dein.
+
+---
+## Naya (v3): Bill system aur Urdu maal ke naam
+
+* Har customer ke andar **bill** hote hain (jaise har mahine ka). "Naya bill" dabayen, maal likhein; har bill ke neeche **Total price / Total paid / Unpaid** nazar aata hai.
+* Har bill ke neeche 4 button: Add product, Receive payment, Edit, Delete. Bill delete karne se uska maal aur jama raqam bhi hisaab se nikal jati hai (data database mein chhupa rehta hai, mitta nahi).
+* Urdu zaban mein maal ke naam Urdu mein dikhte hain. Aam cheezon (atta, chaye, dalda, cylinder...) ki dictionary `js/products.js` mein hai. Jo naam wahan nahi, uske liye form mein "Urdu naam" likh dein; woh yaad rakha jata hai.
+* Purana hisaab: har customer ka purana saara maal aur jama "Bill 1" mein chala jata hai. Raqam wahi rehti hai.
+
+### Update ka tareeqa
+1. App mein Settings -> Backup (JSON) download karein.
+2. Supabase -> SQL Editor mein nayi `supabase/schema.sql` poori paste karke Run karein ("Success" aana chahiye).
+3. Zip ki saari files `khataapp` folder mein Replace karein, GitHub Desktop mein Commit to main, phir Push origin.
+4. Phone/browser mein app dobara kholein (zaroorat ho to ek baar refresh).

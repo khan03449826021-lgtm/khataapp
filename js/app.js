@@ -8,7 +8,7 @@ import { isUUID } from './util.js';
 import { showLogin, showPin, rerenderAuth, cleanupPad } from './auth.js';
 import { dashboard } from './dashboard.js';
 import { customerList, customerForm } from './customers.js';
-import { khata, txForm } from './khata.js';
+import { khata, txForm, billForm } from './khata.js';
 import { paymentForm, paymentHistory } from './payments.js';
 import { settings } from './settings.js';
 
@@ -25,6 +25,9 @@ const routes = [
   [/^#\/customer\/new$/, (ctx) => customerForm(ctx, null)],
   [new RegExp(`^#/customer/${ID}/edit$`), (ctx, id) => customerForm(ctx, id)],
   [new RegExp(`^#/customer/${ID}/add$`), (ctx, id) => txForm(ctx, { customerId: id })],
+  [new RegExp(`^#/bill/${ID}/add$`), (ctx, id) => txForm(ctx, { billId: id })],
+  [new RegExp(`^#/bill/${ID}/pay$`), (ctx, id) => paymentForm(ctx, { billId: id })],
+  [new RegExp(`^#/bill/${ID}/edit$`), (ctx, id) => billForm(ctx, id)],
   [new RegExp(`^#/customer/${ID}/pay$`), (ctx, id) => paymentForm(ctx, { customerId: id })],
   [new RegExp(`^#/customer/${ID}/payments$`), (ctx, id) => paymentHistory(ctx, id)],
   [new RegExp(`^#/customer/${ID}$`), (ctx, id) => khata(ctx, id)],

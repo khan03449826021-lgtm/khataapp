@@ -142,6 +142,18 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 .c-prod .sub { font-size: .72rem; color: var(--green-dark); font-weight: 700; }
 #more { margin: 10px; width: calc(100% - 20px); }
 
+/* ---------- bills ---------- */
+.bills { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+.bill { flex-shrink: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.bill-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px; background: var(--green-soft); font-weight: 800; color: var(--green-dark); }
+.bill-date { font-weight: 600; font-size: .8rem; color: var(--muted); }
+.bill-note { width: 100%; font-weight: 600; font-size: .85rem; color: var(--text, #222); }
+.badge.ok { margin-inline-start: auto; background: var(--green); color: #fff; border-radius: 99px; padding: 2px 10px; font-size: .8rem; }
+.bill .row.head { position: static; }
+.bill-sum { padding: 10px; }
+.bill-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 10px 10px; }
+.bill-actions .btn { min-height: 44px; font-size: .9rem; }
+
 /* ---------- settings ---------- */
 .export-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); }
 .export-btns { display: flex; gap: 8px; }
