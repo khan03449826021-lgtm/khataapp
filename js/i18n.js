@@ -47,7 +47,10 @@ const dict = {
 
     // dashboard
     customers_count: 'کل گاہک',
-    total_receivable: 'کل وصولی (باقی رقم)',
+    total_sale: 'کل فروخت',
+    total_received: 'کل وصول شدہ',
+    unpaid_balance: 'بقایا رقم',
+    last_entry: 'آخری اندراج',
     new_customer: 'نیا گاہک',
     all_customers: 'سب گاہک',
     search_ph: 'نام یا فون سے تلاش کریں',
@@ -198,7 +201,10 @@ const dict = {
     pin_changed: 'PIN changed ✅',
 
     customers_count: 'Customers',
-    total_receivable: 'Total to receive',
+    total_sale: 'Total sale',
+    total_received: 'Total received',
+    unpaid_balance: 'Unpaid balance',
+    last_entry: 'Last entry',
     new_customer: 'New customer',
     all_customers: 'All customers',
     search_ph: 'Search by name or phone',

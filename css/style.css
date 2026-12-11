@@ -99,8 +99,10 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat { align-items: center; text-align: center; gap: 2px; }
 .stat-label { font-size: .85rem; color: var(--muted); font-weight: 600; }
-.stat-value { font-size: 1.6rem; font-weight: 800; }
+.stat-value { font-size: 1.45rem; font-weight: 800; max-width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .stat-value.due, .bal.due { color: var(--red); }
+.stat-value.ok { color: var(--green-dark); }
+.stat-value.long { font-size: 1.05rem; }
 .list { display: flex; flex-direction: column; gap: 8px; }
 .item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; text-decoration: none; min-height: 60px; }
 .item:active { background: var(--green-soft); }

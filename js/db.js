@@ -131,15 +131,13 @@ export async function deletePayment(id) {
 }
 
 // ---------- Dashboard: haliya ----------
-export async function recentEntries(n = 8) {
+// Sirf (customer, waqt) chahiye. Har customer ko ek baar dikhane ka kaam util.js karta hai.
+export async function recentActivity(n = 100) {
   const [tx, pay] = await Promise.all([
-    rest('transactions', { params: { select: 'id,customer_id,product_name,total_amount,created_at', is_deleted: 'eq.false', order: 'created_at.desc', limit: n } }),
-    rest('payments', { params: { select: 'id,customer_id,amount,created_at', is_deleted: 'eq.false', order: 'created_at.desc', limit: n } }),
+    rest('transactions', { params: { select: 'customer_id,created_at', is_deleted: 'eq.false', order: 'created_at.desc', limit: n } }),
+    rest('payments', { params: { select: 'customer_id,created_at', is_deleted: 'eq.false', order: 'created_at.desc', limit: n } }),
   ]);
-  return [
-    ...tx.map((x) => ({ kind: 'tx', customer_id: x.customer_id, label: x.product_name, amount: x.total_amount, created_at: x.created_at })),
-    ...pay.map((x) => ({ kind: 'pay', customer_id: x.customer_id, label: '', amount: x.amount, created_at: x.created_at })),
-  ].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, n);
+  return [...tx, ...pay];
 }
 
 // ---------- Backup ----------

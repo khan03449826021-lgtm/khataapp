@@ -66,6 +66,43 @@ export function fmtDate(iso) {
   return m ? `${m[3]}/${m[2]}/${m[1].slice(2)}` : '';
 }
 
+// Dashboard ke chaar totals, customers ki list se (jo database ke view se aati hai).
+// unpaid = sirf woh balances jo leni hain (jin ne advance diya unka minus shamil nahi).
+export function dashboardTotals(customers) {
+  let sale = 0, received = 0, unpaid = 0;
+  for (const c of customers) {
+    sale += Number(c.total_purchases) || 0;
+    received += Number(c.total_paid) || 0;
+    if (c.balance > 0) unpaid += c.balance;
+  }
+  return { count: customers.length, sale, received, unpaid };
+}
+
+// Haliya activity: har customer SIRF EK BAAR (uski sab se nayi entry), nayi pehle.
+// knownIds: sirf in customers ko rakho (jo list mein hain).
+export function lastActivityPerCustomer(entries, limit, knownIds) {
+  const time = (e) => Date.parse(e.created_at) || 0;
+  const sorted = [...entries].sort((a, b) => time(b) - time(a) || String(b.created_at).localeCompare(String(a.created_at)));
+  const seen = new Set();
+  const out = [];
+  for (const e of sorted) {
+    if (seen.has(e.customer_id)) continue;
+    if (knownIds && !knownIds.has(e.customer_id)) continue;
+    seen.add(e.customer_id);
+    out.push(e);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+// Database ka waqt (UTC) -> phone ki apni tareekh: dd/mm/yy
+export function fmtLocalDate(ts) {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return '';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`;
+}
+
 export const isUUID = (s) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s || '');
 export const digitsOnly = (s) => normDigits(s).replace(/\D/g, '');
 
