@@ -84,3 +84,7 @@ Files badlein -> GitHub Desktop mein **Commit** aur **Push origin**. Phone par a
 2. Supabase -> SQL Editor mein nayi `supabase/schema.sql` poori paste karke Run karein ("Success" aana chahiye).
 3. Zip ki saari files `khataapp` folder mein Replace karein, GitHub Desktop mein Commit to main, phir Push origin.
 4. Phone/browser mein app dobara kholein (zaroorat ho to ek baar refresh).
+
+### v4
+* Bill ke neeche kaarden chhote, jadwal ka font bada. Bill ke andar se "Receive payment" hata diya (upar wala button istemal karein, usmein bill chun sakte hain).
+* Har bill par "Download bill": bill ki tasveer (PNG) ban kar download hoti hai, zaban ke mutabiq (Urdu/English).

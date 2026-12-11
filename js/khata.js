@@ -5,6 +5,7 @@ import { CONFIG } from './config.js';
 import { esc, topbar, page, field, loadingView, errorView, notFoundView, toast, guard, confirmBox, billLabel } from './ui.js';
 import { fmtMoney, fmtDate, fmtQty, todayISO, parseMoney, parseQty, lineTotal, LIMITS, normDigits } from './util.js';
 import { displayProduct, urduFor, suggestionNames } from './products.js';
+import { billImage, safeFileName } from './billimage.js';
 
 const rowHTML = (x) => `<a class="row" href="#/tx/${esc(x.id)}">
   <div class="c-date">${fmtDate(x.tx_date)}</div>
@@ -33,17 +34,20 @@ function billHTML(b, lines) {
     </div>
     <div class="bill-actions">
       <a class="btn primary" href="#/bill/${id}/add">➕ ${esc(t('add_product'))}</a>
-      <a class="btn secondary" href="#/bill/${id}/pay">💵 ${esc(t('receive_payment'))}</a>
+      <button class="btn secondary" type="button" data-dl-bill="${id}">⬇️ ${esc(t('dl_bill'))}</button>
       <a class="btn secondary" href="#/bill/${id}/edit">✏️ ${esc(t('edit'))}</a>
       <button class="btn danger" type="button" data-del-bill="${id}">🗑 ${esc(t('delete'))}</button>
     </div></section>`;
 }
+
+const billData = new Map(); // id -> {bill, lines}: "Download bill" ke liye
 
 async function renderBills(bills) {
   if (!bills.length) return '';
   const lines = await db.linesForBills(bills.map((b) => b.id));
   const by = new Map();
   for (const l of lines) { if (!by.has(l.bill_id)) by.set(l.bill_id, []); by.get(l.bill_id).push(l); }
+  for (const b of bills) billData.set(b.id, { bill: b, lines: by.get(b.id) || [] });
   return bills.map((b) => billHTML(b, by.get(b.id) || [])).join('');
 }
 
@@ -89,6 +93,21 @@ export async function khata(ctx, id) {
   }));
 
   document.getElementById('bills').addEventListener('click', async (ev) => {
+    const dl = ev.target.closest('[data-dl-bill]');
+    if (dl) {
+      await guard(dl, async () => {
+        const d = billData.get(dl.dataset.dlBill);
+        if (!d) return;
+        const blob = await billImage({ customer: c, bill: d.bill, lines: d.lines, lang: getLang() });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `${safeFileName(c.name)}-bill-${d.bill.bill_no}.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        toast(t('export_done'));
+      });
+      return;
+    }
     const btn = ev.target.closest('[data-del-bill]');
     if (!btn) return;
     const unpaid = Number(btn.closest('.bill').dataset.balance) || 0;

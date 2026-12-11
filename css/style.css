@@ -130,16 +130,17 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 
 .sheet-wrap { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; margin-bottom: calc(10px + env(safe-area-inset-bottom)); }
 .sheet { display: flex; flex-direction: column; }
-.row { display: grid; grid-template-columns: 62px minmax(0, 1fr) 44px 58px 68px; align-items: stretch; text-decoration: none; border-bottom: 1px solid var(--line); font-size: .85rem; }
+.row { display: grid; grid-template-columns: 66px minmax(0, 1fr) 44px 60px 72px; align-items: stretch; text-decoration: none; border-bottom: 1px solid var(--line); font-size: 1rem; }
 .row > div { padding: 9px 5px; border-inline-start: 1px solid var(--line); overflow-wrap: anywhere; display: flex; flex-direction: column; justify-content: center; }
 .row > div:first-child { border-inline-start: 0; }
 .row:nth-child(even):not(.head) { background: #f8fbf9; }
 .row:not(.head):active { background: var(--green-soft); }
-.row.head { position: sticky; top: 0; z-index: 2; background: var(--green-soft); font-weight: 800; color: var(--green-dark); }
-.c-date { font-size: .75rem; color: var(--muted); }
+.row.head { position: sticky; top: 0; z-index: 2; background: var(--green-soft); font-weight: 800; color: var(--green-dark); font-size: .8rem; }
+.c-date { font-size: .78rem; color: var(--muted); }
 .c-num { text-align: center; font-variant-numeric: tabular-nums; }
 .c-total { font-weight: 800; }
-.c-prod .sub { font-size: .72rem; color: var(--green-dark); font-weight: 700; }
+.c-prod { font-weight: 600; }
+.c-prod .sub { font-size: .78rem; color: var(--green-dark); font-weight: 700; }
 #more { margin: 10px; width: calc(100% - 20px); }
 
 /* ---------- bills ---------- */
@@ -150,7 +151,11 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 .bill-note { width: 100%; font-weight: 600; font-size: .85rem; color: var(--text, #222); }
 .badge.ok { margin-inline-start: auto; background: var(--green); color: #fff; border-radius: 99px; padding: 2px 10px; font-size: .8rem; }
 .bill .row.head { position: static; }
-.bill-sum { padding: 10px; }
+.bill-sum { padding: 8px; gap: 6px; }
+.bill-sum .sum-box { padding: 4px 3px; }
+.bill-sum .sum-box span { font-size: .68rem; }
+.bill-sum .sum-box b { font-size: .95rem; }
+.bill-sum .sum-box.remain b { font-size: 1.1rem; }
 .bill-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 10px 10px; }
 .bill-actions .btn { min-height: 44px; font-size: .9rem; }
 
