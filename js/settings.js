@@ -2,60 +2,22 @@
 import * as db from './db.js';
 import * as api from './api.js';
 import * as lock from './lock.js';
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
 import { esc, topbar, page, toast, guard, confirmBox, bus } from './ui.js';
 import { toCSV, todayISO } from './util.js';
 import { showSetPin } from './auth.js';
+import { statementData, statementPdf, statementXlsx, summaryTable, summaryXlsx } from './statement.js';
+import { safeFileName } from './billimage.js';
 
-const BOM_JSON = 'application/json';
-
-function ledgerCSV(d) {
-  const cust = new Map(d.customers.map((c) => [c.id, c]));
-  const rows = [[t('csv_customer'), t('phone'), t('col_date'), t('col_type'), t('bill'), t('col_product'), 'Urdu', t('col_qty'), t('col_price'), t('col_total'), t('col_paid')]];
-  const lines = [];
-  const billNo = new Map((d.bills || []).map((b) => [b.id, b.bill_no]));
-  for (const x of d.transactions) {
-    if (x.is_deleted) continue;
-    const c = cust.get(x.customer_id) || {};
-    lines.push({ name: c.name || '', phone: c.phone || '', date: x.tx_date, created: x.created_at,
-      row: [c.name || '', c.phone || '', x.tx_date, t('csv_purchase'), billNo.get(x.bill_id) ?? '', x.product_name, x.product_name_ur || '', x.quantity, x.unit_price, x.total_amount, x.initial_paid || 0] });
-  }
-  for (const p of d.payments) {
-    if (p.is_deleted) continue;
-    const c = cust.get(p.customer_id) || {};
-    lines.push({ name: c.name || '', phone: c.phone || '', date: p.pay_date, created: p.created_at,
-      row: [c.name || '', c.phone || '', p.pay_date, t('csv_payment'), billNo.get(p.bill_id) ?? '', p.note || '', '', '', '', '', p.amount] });
-  }
-  lines.sort((a, b) => a.name.localeCompare(b.name) || a.date.localeCompare(b.date) || a.created.localeCompare(b.created));
-  return toCSV([...rows, ...lines.map((l) => l.row)]);
-}
+const BOM = '\uFEFF'; // Excel mein Urdu/Roman sahi parhne ke liye
 
 function summaryCSV(d) {
-  const bal = new Map(d.balances.map((b) => [b.customer_id, b]));
-  const rows = [[t('csv_customer'), t('phone'), t('address'), t('total_purchase'), t('total_paid'), t('remaining')]];
-  for (const c of [...d.customers].sort((a, b) => a.name.localeCompare(b.name))) {
-    const b = bal.get(c.id) || {};
-    rows.push([c.name, c.phone || '', c.address || '', b.total_purchases || 0, b.total_paid || 0, b.balance || 0]);
-  }
-  return toCSV(rows);
+  const { head, data } = summaryTable(d);
+  return BOM + toCSV([head, ...data]);
 }
 
-async function deliver(kind, mode) {
-  toast(t('exporting'));
-  const d = await db.exportAll();
-  const stamp = todayISO();
-  let content, name, type;
-  if (kind === 'ledger') { content = ledgerCSV(d); name = `khata-hisaab-${stamp}.csv`; type = 'text/csv;charset=utf-8'; }
-  else if (kind === 'summary') { content = summaryCSV(d); name = `khata-khulasa-${stamp}.csv`; type = 'text/csv;charset=utf-8'; }
-  else { content = JSON.stringify({ exported_at: new Date().toISOString(), ...d }, null, 2); name = `khata-backup-${stamp}.json`; type = BOM_JSON; }
-  const file = new File([content], name, { type });
-
-  if (mode === 'share' && navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: name }); toast(t('export_done')); return; } catch (e) {
-      if (e?.name === 'AbortError') return;
-    }
-  }
-  const url = URL.createObjectURL(file);
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
@@ -63,18 +25,58 @@ async function deliver(kind, mode) {
   toast(t('export_done'));
 }
 
+// mode: 'download' ya 'share' (share = phone ka share menu, wahan se Drive / WhatsApp)
+async function deliverBlob(blob, name, mode) {
+  if (mode === 'share' && typeof navigator.canShare === 'function') {
+    let file = new File([blob], name, { type: blob.type });
+    // Kuch browser .json share nahi karte: tab text file banakar bhejte hain
+    if (!navigator.canShare({ files: [file] }) && /\.json$/.test(name)) file = new File([blob], `${name}.txt`, { type: 'text/plain' });
+    if (navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: file.name }); toast(t('export_done')); return; } catch (e) {
+        if (e?.name === 'AbortError') return;
+      }
+    }
+  }
+  saveBlob(blob, name);
+}
+
+async function deliver(kind, mode) {
+  const stamp = todayISO();
+  const lang = getLang();
+  if (kind === 'stmt-pdf' || kind === 'stmt-xlsx') {
+    const id = document.getElementById('stcust')?.value;
+    if (!id) return;
+    toast(t('stmt_making'));
+    const m = await statementData(id);
+    const base = `${safeFileName(m.customer.name)}-khata-${stamp}`;
+    if (kind === 'stmt-pdf') await deliverBlob(await statementPdf(m, lang), `${base}.pdf`, mode);
+    else await deliverBlob(statementXlsx(m, lang), `${base}.xlsx`, mode);
+    return;
+  }
+  toast(t('exporting'));
+  const d = await db.exportAll();
+  if (kind === 'summary-xlsx') return deliverBlob(summaryXlsx(d, lang), `khata-khulasa-${stamp}.xlsx`, mode);
+  if (kind === 'summary') return deliverBlob(new Blob([summaryCSV(d)], { type: 'text/csv;charset=utf-8' }), `khata-khulasa-${stamp}.csv`, mode);
+  const json = JSON.stringify({ exported_at: new Date().toISOString(), ...d }, null, 2);
+  return deliverBlob(new Blob([json], { type: 'application/json' }), `khata-backup-${stamp}.json`, mode);
+}
+
 export async function settings(ctx) {
   const canShare = typeof navigator.canShare === 'function';
-  const exportRow = (kind, label) => `<div class="export-row"><span>${esc(label)}</span>
-    <div class="export-btns"><button class="btn small primary" data-export="${kind}" data-mode="download">⬇ ${esc(t('download'))}</button>
-    ${canShare ? `<button class="btn small secondary" data-export="${kind}" data-mode="share">📤 ${esc(t('share'))}</button>` : ''}</div></div>`;
+  const btn = (kind, mode, label, cls = 'primary') => `<button class="btn small ${cls}" data-export="${kind}" data-mode="${mode}">${label}</button>`;
+  const shareBtn = (kind) => (canShare ? btn(kind, 'share', `📤 ${esc(t('share'))}`, 'secondary') : '');
+  const exportRow = (label, buttons, extra = '') => `<div class="export-row"><span>${esc(label)}</span>${extra}<div class="export-btns">${buttons}</div></div>`;
 
   ctx.show(page(`${topbar(t('settings'), '#/')}<main class="screen">
     <section class="card"><h2>${esc(t('language'))}</h2>
       <button class="btn secondary" data-act="lang">${esc(t('lang_toggle'))}</button></section>
     <section class="card"><h2>${esc(t('export_title'))}</h2>
       <p class="muted">${esc(t('export_hint'))}</p>
-      ${exportRow('ledger', t('export_ledger'))}${exportRow('summary', t('export_summary'))}${exportRow('json', t('export_json'))}</section>
+      ${exportRow(t('export_ledger'),
+        `${btn('stmt-pdf', 'download', `⬇ ${esc(t('stmt_pdf'))}`)}${btn('stmt-xlsx', 'download', `⬇ ${esc(t('stmt_excel'))}`)}${shareBtn('stmt-pdf')}`,
+        `<p class="muted small">${esc(t('stmt_hint'))}</p><select id="stcust" aria-label="${esc(t('stmt_pick'))}" disabled><option>${esc(t('stmt_loading'))}</option></select>`)}
+      ${exportRow(t('export_summary'), `${btn('summary-xlsx', 'download', `⬇ ${esc(t('stmt_excel'))}`)}${btn('summary', 'download', '⬇ CSV', 'secondary')}`)}
+      ${exportRow(t('export_json'), `${btn('json', 'download', `⬇ ${esc(t('download'))}`)}${shareBtn('json')}`, `<p class="muted small">${esc(t('drive_hint'))}</p>`)}</section>
     <section class="card"><h2>🔒 ${esc(t('security_check'))}</h2>
       <button class="btn secondary" id="seccheck">${esc(t('security_check_btn'))}</button>
       <p id="secout" class="sec-out" aria-live="polite"></p></section>
@@ -84,6 +86,18 @@ export async function settings(ctx) {
       <button class="btn danger" id="signout">↪ ${esc(t('sign_out'))}</button></section>
     <p class="muted tip">${esc(t('inactivity_tip'))}</p>
   </main>`));
+
+  // customer ki list (khata ke liye)
+  db.listCustomers().then((list) => {
+    const sel = document.getElementById('stcust');
+    if (!sel) return;
+    if (!list.length) { sel.innerHTML = `<option value="">${esc(t('stmt_none'))}</option>`; return; }
+    sel.innerHTML = list.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    sel.disabled = false;
+  }).catch(() => {
+    const sel = document.getElementById('stcust');
+    if (sel) sel.innerHTML = `<option value="">${esc(t('stmt_none'))}</option>`;
+  });
 
   document.querySelectorAll('[data-export]').forEach((b) =>
     b.addEventListener('click', () => guard(b, () => deliver(b.dataset.export, b.dataset.mode))));

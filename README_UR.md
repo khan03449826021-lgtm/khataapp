@@ -88,3 +88,9 @@ Files badlein -> GitHub Desktop mein **Commit** aur **Push origin**. Phone par a
 ### v4
 * Bill ke neeche kaarden chhote, jadwal ka font bada. Bill ke andar se "Receive payment" hata diya (upar wala button istemal karein, usmein bill chun sakte hain).
 * Har bill par "Download bill": bill ki tasveer (PNG) ban kar download hoti hai, zaban ke mutabiq (Urdu/English).
+
+### v5 (sirf Settings badli)
+* "Customer ka poora khata": customer chunein, PDF ya Excel dabayein (shuru se ab tak ke saare bill, baqaya, jama).
+* "Sab customers ka khulasa": Excel aur CSV (ab BOM ke saath, Excel mein Urdu sahi).
+* "Complete backup": Download ya Share (Share se Google Drive chun sakte hain).
+* Supabase mein kuch chalane ki zaroorat nahi, sirf GitHub par files badlein.

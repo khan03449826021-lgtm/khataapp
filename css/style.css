@@ -161,7 +161,9 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 
 /* ---------- settings ---------- */
 .export-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); }
-.export-btns { display: flex; gap: 8px; }
+.export-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.export-row select { width: 100%; min-height: 44px; font-size: 1rem; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm, 10px); background: #fff; }
+.export-row .small { font-size: .85rem; margin: 0; }
 .sec-out { margin: 0; font-weight: 700; } .sec-out.ok { color: var(--green-dark); } .sec-out.bad { color: var(--red); }
 .tip { padding: 0 4px; }
 
