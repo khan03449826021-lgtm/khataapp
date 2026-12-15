@@ -9,11 +9,10 @@ import { showSetPin } from './auth.js';
 import { statementData, statementPdf, statementXlsx, summaryTable, summaryXlsx } from './statement.js';
 import { safeFileName } from './billimage.js';
 
-const BOM = '\uFEFF'; // Excel mein Urdu/Roman sahi parhne ke liye
 
 function summaryCSV(d) {
   const { head, data } = summaryTable(d);
-  return BOM + toCSV([head, ...data]);
+  return toCSV([head, ...data]); // toCSV already adds the UTF-8 BOM
 }
 
 function saveBlob(blob, name) {

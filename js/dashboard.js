@@ -40,6 +40,7 @@ export async function dashboard(ctx) {
     </div>
     <div class="actions two">
       <a class="btn primary big" href="#/customer/new">➕ ${esc(t('new_customer'))}</a>
+      <a class="btn mic big" href="#/voice" aria-label="${esc(t('voice_btn'))}">🎤</a>
       <a class="btn secondary big" href="#/customers">📒 ${esc(t('all_customers'))}</a>
     </div>
     <input id="q" type="search" class="search" placeholder="🔍 ${esc(t('search_ph'))}" autocomplete="off" dir="auto">

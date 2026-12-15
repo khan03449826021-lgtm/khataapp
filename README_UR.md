@@ -94,3 +94,10 @@ Files badlein -> GitHub Desktop mein **Commit** aur **Push origin**. Phone par a
 * "Sab customers ka khulasa": Excel aur CSV (ab BOM ke saath, Excel mein Urdu sahi).
 * "Complete backup": Download ya Share (Share se Google Drive chun sakte hain).
 * Supabase mein kuch chalane ki zaroorat nahi, sirf GitHub par files badlein.
+
+## v6 — آواز سے اندراج (Voice entry)
+- ڈیش بورڈ پر "نیا گاہک" اور "سب گاہک" کے درمیان 🎤 بٹن؛ گاہک لسٹ میں "نیا گاہک" کے ساتھ 🎤۔
+- بول کر: نام → چیز → مقدار → ریٹ۔ ہر چیز نیچے فارم میں آتی ہے، چیک/ٹھیک کر کے "محفوظ کریں" دبائیں۔ بغیر تسلیم کے کچھ محفوظ نہیں ہوتا۔
+- اردو یا English چنیں۔ کروم (اینڈرائیڈ) اور انٹرنیٹ چاہیے۔ پشتو شامل نہیں۔
+- CSV کے شروع میں BOM دو بار آنے کی غلطی ٹھیک کی گئی۔
+- Supabase میں کوئی SQL نہیں چلانا۔

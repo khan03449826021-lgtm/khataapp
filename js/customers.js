@@ -22,7 +22,10 @@ export async function customerList(ctx) {
   try { customers = await db.listCustomers(); } catch (e) { ctx.show(errorView(e)); return; }
 
   ctx.show(page(`${topbar(t('customers'), '#/')}<main class="screen">
-    <a class="btn primary big" href="#/customer/new">➕ ${esc(t('new_customer'))}</a>
+    <div class="actions two">
+      <a class="btn primary big" href="#/customer/new">➕ ${esc(t('new_customer'))}</a>
+      <a class="btn mic big" href="#/voice" aria-label="${esc(t('voice_btn'))}">🎤</a>
+    </div>
     <input id="q" type="search" class="search" placeholder="🔍 ${esc(t('search_ph'))}" autocomplete="off" dir="auto">
     <select id="sort" class="sort" aria-label="sort">
       <option value="balance">${esc(t('sort_balance'))}</option>

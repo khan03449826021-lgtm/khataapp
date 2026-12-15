@@ -11,6 +11,7 @@ import { customerList, customerForm } from './customers.js';
 import { khata, txForm, billForm } from './khata.js';
 import { paymentForm, paymentHistory } from './payments.js';
 import { settings } from './settings.js';
+import { voiceScreen } from './voice.js';
 
 const appEl = document.getElementById('app');
 let ready = false;
@@ -34,6 +35,7 @@ const routes = [
   [new RegExp(`^#/tx/${ID}$`), (ctx, id) => txForm(ctx, { txId: id })],
   [new RegExp(`^#/payment/${ID}$`), (ctx, id) => paymentForm(ctx, { payId: id })],
   [/^#\/settings$/, (ctx) => settings(ctx)],
+  [/^#\/voice$/, (ctx) => voiceScreen(ctx)],
 ];
 
 async function route() {
