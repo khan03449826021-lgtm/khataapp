@@ -6,11 +6,12 @@ import { esc, topbar, page, field, loadingView, errorView, notFoundView, toast, 
 import { fmtMoney, fmtDate, fmtQty, todayISO, parseMoney, parseQty, lineTotal, LIMITS, normDigits } from './util.js';
 import { displayProduct, urduFor, suggestionNames } from './products.js';
 import { billImage, safeFileName } from './billimage.js';
+import { UNITS, unitLabel, cleanUnit } from './units.js';
 
 const rowHTML = (x) => `<a class="row" href="#/tx/${esc(x.id)}">
   <div class="c-date">${fmtDate(x.tx_date)}</div>
   <div class="c-prod" dir="auto"><div>${esc(displayProduct(x, getLang()))}</div>${x.initial_paid > 0 ? `<div class="sub">${esc(t('col_paid'))}: ${fmtMoney(x.initial_paid)}</div>` : ''}</div>
-  <div class="c-num">${fmtQty(x.quantity)}</div>
+  <div class="c-num">${fmtQty(x.quantity)}${unitLabel(x.unit, getLang()) ? `<div class="sub unit">${esc(unitLabel(x.unit, getLang()))}</div>` : ''}</div>
   <div class="c-num">${fmtMoney(x.unit_price)}</div>
   <div class="c-num c-total">${fmtMoney(x.total_amount)}</div></a>`;
 
@@ -154,6 +155,7 @@ export async function txForm(ctx, { customerId, billId, txId }) {
       ${field(`${t('f_product')} *`, `<input id="product" list="plist" dir="auto" maxlength="120" autocomplete="off" value="${esc(tx?.product_name)}">
         <datalist id="plist">${names.map((n) => `<option value="${esc(n)}"></option>`).join('')}</datalist>`)}
       ${field(t('f_product_ur'), `<input id="produr" dir="rtl" lang="ur" maxlength="120" autocomplete="off" value="${esc(tx?.product_name_ur)}">`)}
+      ${field(t('f_unit'), `<select id="unit"><option value="">—</option>${UNITS.map(([k]) => `<option value="${k}" ${tx?.unit === k ? 'selected' : ''}>${esc(unitLabel(k, getLang()))}</option>`).join('')}</select>`)}
       <div class="two-col">
         ${field(`${t('f_qty')} *`, `<input id="qty" inputmode="decimal" dir="ltr" autocomplete="off" value="${esc(tx ? fmtQty(tx.quantity) : '')}">`)}
         ${field(`${t('f_price')} *`, `<input id="price" inputmode="numeric" dir="ltr" autocomplete="off" value="${esc(tx ? tx.unit_price : '')}">`)}
@@ -209,6 +211,8 @@ export async function txForm(ctx, { customerId, billId, txId }) {
     await guard(ev.submitter || f.querySelector('button[type=submit]'), async () => {
       if (paid > total && !(await confirmBox({ message: t('overpay_tx') }))) return;
       const data = { tx_date: normDigits(date), product_name: product, product_name_ur: ur, quantity: qty, unit_price: price, initial_paid: paid };
+      const unit = cleanUnit($v('unit').value);
+      if (unit) data.unit = unit; else if (editing && tx.unit) data.unit = null;
       let target = billId;
       if (editing) await db.updateTransaction(txId, data);
       else if (newBill) {
@@ -223,7 +227,7 @@ export async function txForm(ctx, { customerId, billId, txId }) {
       if (mode === 'next' && !editing) {
         if (newBill) { location.replace(`#/bill/${target}/add`); return; }
         hints.set(product, { price, ur });
-        $v('product').value = ''; $v('produr').value = ''; $v('qty').value = ''; $v('price').value = ''; $v('paid').value = '';
+        $v('product').value = ''; $v('produr').value = ''; $v('qty').value = ''; $v('price').value = ''; $v('paid').value = ''; $v('unit').value = '';
         priceTouched = false; urTouched = false; refreshTotal(); $v('product').focus();
         return;
       }

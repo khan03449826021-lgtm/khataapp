@@ -1,5 +1,6 @@
 // Data ka saara kaam yahin hota hai. Screens seedha database se baat nahi karti.
 import { rest, fetchAll, ApiError } from './api.js';
+import { cleanUnit } from './units.js';
 
 const nn = (v) => { const s = String(v ?? '').trim(); return s === '' ? null : s; };
 
@@ -35,6 +36,9 @@ export async function getCustomer(id) {
   ]);
   return rows[0] ? withBalance(rows[0], bal[0]) : null;
 }
+
+// 'unit' sirf tab bhejte hain jab chuna ho (purani entry ka unit hataana ho to null)
+const unitField = (u) => (u === undefined ? {} : { unit: cleanUnit(u) });
 
 export async function createCustomer({ name, phone, address, notes }) {
   const rows = await rest('customers', {
@@ -125,18 +129,18 @@ export async function getTransaction(id) {
   return rows[0] || null;
 }
 
-export async function createTransaction(customerId, billId, { tx_date, product_name, product_name_ur, quantity, unit_price, initial_paid }) {
+export async function createTransaction(customerId, billId, { tx_date, product_name, product_name_ur, quantity, unit_price, initial_paid, unit }) {
   const rows = await rest('transactions', {
     method: 'POST', prefer: REP,
-    body: { customer_id: customerId, bill_id: billId, tx_date, product_name: product_name.trim(), product_name_ur: nn(product_name_ur), quantity, unit_price, initial_paid },
+    body: { customer_id: customerId, bill_id: billId, tx_date, product_name: product_name.trim(), product_name_ur: nn(product_name_ur), quantity, unit_price, initial_paid, ...unitField(unit) },
   });
   return first(rows);
 }
 
-export async function updateTransaction(id, { tx_date, product_name, product_name_ur, quantity, unit_price, initial_paid }) {
+export async function updateTransaction(id, { tx_date, product_name, product_name_ur, quantity, unit_price, initial_paid, unit }) {
   const rows = await rest('transactions', {
     method: 'PATCH', prefer: REP, params: { id: `eq.${id}` },
-    body: { tx_date, product_name: product_name.trim(), product_name_ur: nn(product_name_ur), quantity, unit_price, initial_paid },
+    body: { tx_date, product_name: product_name.trim(), product_name_ur: nn(product_name_ur), quantity, unit_price, initial_paid, ...unitField(unit) },
   });
   return first(rows);
 }

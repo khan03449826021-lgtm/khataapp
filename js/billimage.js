@@ -1,6 +1,7 @@
 // Bill ki tasveer (PNG) banata hai, bilkul screen jaisi shakal mein. Koi bahari library nahi.
 import { t } from './i18n.js';
 import { fmtMoney, fmtDate, fmtQty } from './util.js';
+import { unitLabel } from './units.js';
 import { displayProduct } from './products.js';
 
 const C = { green: '#0b7a4b', dark: '#085c39', soft: '#e3efe7', line: '#d3ddd6', text: '#14201a', muted: '#5a6a61', red: '#c62828', blue: '#1565c0', redBg: '#fdeeee', blueBg: '#e8f0fb' };
@@ -37,7 +38,7 @@ export async function billImage({ customer, bill, lines, lang }) {
   const rows = lines.map((l) => {
     const name = wrap(displayProduct(l, lang), cw.prod - 20, font(24, 600));
     const sub = l.initial_paid > 0 ? `${t('col_paid')}: ${fmtMoney(l.initial_paid)}` : '';
-    const h = Math.max(56, 20 + name.length * 30 + (sub ? 24 : 0));
+    const h = Math.max(l.unit ? 84 : 56, 20 + name.length * 30 + (sub ? 24 : 0));
     return { l, name, sub, h };
   });
   const note = bill.note ? wrap(bill.note, inner, font(22)) : [];
@@ -94,7 +95,9 @@ export async function billImage({ customer, bill, lines, lang }) {
     const top = y + (r.h - (r.name.length * 30 + (r.sub ? 24 : 0))) / 2 + 15;
     r.name.forEach((n, j) => txt(n, pos.prod, cw.prod, top + j * 30, font(24, 600), C.text, 'start'));
     if (r.sub) txt(r.sub, pos.prod, cw.prod, top + r.name.length * 30 + 4, font(19, 700), C.dark, 'start');
-    txt(fmtQty(r.l.quantity), pos.qty, cw.qty, mid, font(24), C.text);
+    const ul = unitLabel(r.l.unit, lang);
+    txt(fmtQty(r.l.quantity), pos.qty, cw.qty, ul ? mid - 11 : mid, font(24), C.text);
+    if (ul) txt(ul, pos.qty, cw.qty, mid + 17, font(19, 700), C.dark);
     txt(fmtMoney(r.l.unit_price), pos.rate, cw.rate, mid, font(24), C.text);
     txt(fmtMoney(r.l.total_amount), pos.total, cw.total, mid, font(25, 800), C.text);
     g.fillStyle = C.line; g.fillRect(PAD, y + r.h - 1, inner, 1);

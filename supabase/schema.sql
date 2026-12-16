@@ -61,6 +61,7 @@ create table if not exists public.bills (
 -- Purane database mein naye khane
 alter table public.transactions add column if not exists bill_id uuid references public.bills(id) on delete restrict;
 alter table public.transactions add column if not exists product_name_ur text;
+alter table public.transactions add column if not exists unit text check (unit is null or unit in ('kilo','gram','bori','darjan','packet','litre'));
 alter table public.payments     add column if not exists bill_id uuid references public.bills(id) on delete restrict;
 
 create index if not exists transactions_customer_idx

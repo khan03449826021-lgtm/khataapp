@@ -3,6 +3,7 @@ import * as db from './db.js';
 import { fetchAll } from './api.js';
 import { t } from './i18n.js';
 import { fmtMoney, fmtDate, fmtQty, fmtLocalDate, todayISO } from './util.js';
+import { unitLabel } from './units.js';
 import { displayProduct } from './products.js';
 import { buildPdf } from './pdf.js';
 import { buildXlsx } from './xlsx.js';
@@ -98,14 +99,16 @@ export async function statementPdf(m, lang) {
     const name = wrap(displayProduct(l, lang), CW.prod - 16, font(15, 600));
     const sub = l.initial_paid > 0 ? `${t('col_paid')}: ${fmtMoney(l.initial_paid)}` : '';
     const inner = name.length * 20 + (sub ? 18 : 0);
-    const h = Math.max(38, inner + 16);
+    const h = Math.max(l.unit ? 48 : 38, inner + 16);
     return { h, head, draw(g, y) {
       const mid = y + h / 2;
       col(g, fmtDate(l.tx_date), 'date', mid, font(13), C.muted);
       const top = y + (h - inner) / 2 + 10;
       name.forEach((n, j) => col(g, n, 'prod', top + j * 20, font(15, 600), C.text, 'start'));
       if (sub) col(g, sub, 'prod', top + name.length * 20 + 3, font(12, 700), C.dark, 'start');
-      col(g, fmtQty(l.quantity), 'qty', mid, font(15), C.text);
+      const ul = unitLabel(l.unit, lang);
+      col(g, fmtQty(l.quantity), 'qty', ul ? mid - 7 : mid, font(15), C.text);
+      if (ul) col(g, ul, 'qty', mid + 10, font(11, 700), C.dark);
       col(g, fmtMoney(l.unit_price), 'rate', mid, font(15), C.text);
       col(g, fmtMoney(l.total_amount), 'total', mid, font(15, 800), C.text);
       g.fillStyle = C.line; g.fillRect(M, y + h - 1, INNER, 1);
@@ -258,7 +261,7 @@ export function statementXlsx(m, lang) {
     const b = it.bill;
     const band = [`${t('bill')} ${b.bill_no}`, fmtDate(b.bill_date), stateWord(it), b.note || '', '', '', '', '', ''].map((v) => ({ v: v === '' ? ' ' : v, s: 'band' }));
     rows.push(band);
-    for (const l of it.lines) rows.push([b.bill_no, fmtDate(l.tx_date), t('csv_purchase'), displayProduct(l, lang), { v: Number(l.quantity), s: 'qty' }, num(l.unit_price), num(l.total_amount), l.initial_paid ? num(l.initial_paid) : null, null]);
+    for (const l of it.lines) rows.push([b.bill_no, fmtDate(l.tx_date), t('csv_purchase'), displayProduct(l, lang), (l.unit ? { v: `${fmtQty(l.quantity)} ${unitLabel(l.unit, lang)}`, s: 'default' } : { v: Number(l.quantity), s: 'qty' }), num(l.unit_price), num(l.total_amount), l.initial_paid ? num(l.initial_paid) : null, null]);
     for (const p of it.pays) rows.push([b.bill_no, fmtDate(p.pay_date), t('csv_payment'), p.note || '', null, null, null, num(p.amount), null]);
     rows.push([{ v: b.bill_no, s: 'bold' }, null, { v: t('stmt_bill_total'), s: 'bold' }, null, null, null,
       { v: Number(b.total_price), s: 'boldnum' }, { v: Number(b.total_paid), s: 'boldnum' }, { v: Number(b.balance), s: b.balance > 0 ? 'red' : 'boldnum' }]);
