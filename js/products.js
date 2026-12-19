@@ -18,7 +18,7 @@ const ITEMS = [
   ['چنے', ['chanay', 'chane', 'channa', 'chickpeas']],
   ['مسور کی دال', ['masoor', 'masoor dal', 'daal masoor']],
   ['مونگ کی دال', ['moong', 'moong dal', 'daal moong', 'mung']],
-  ['ماش کی دال', ['maash', 'mash', 'daal maash']],
+  ['ماش کی دال', ['daal maash', 'maash dal', 'mash dal', 'urad dal']],
   ['نمک', ['namak', 'salt']],
   ['مرچ', ['mirch', 'mirchi', 'lal mirch', 'red chilli', 'chilli']],
   ['ہلدی', ['haldi', 'turmeric']],
@@ -56,6 +56,37 @@ const ITEMS = [
   ['لکڑی', ['lakri', 'lakdi', 'wood']],
   ['مٹی کا تیل', ['mitti ka tel', 'kerosene', 'kerosine']],
   ['بیٹری', ['battery', 'cell']],
+  ['ماش', ['maash', 'mash', 'urad']],
+  ['گندم', ['gandum', 'gehun', 'wheat']],
+  ['میدہ', ['maida', 'maidah', 'refined flour']],
+  ['سوجی', ['suji', 'sooji', 'semolina']],
+  ['بیسن', ['besan', 'gram flour']],
+  ['مکئی', ['makai', 'maize', 'corn']],
+  ['دلیہ', ['daliya', 'dalia', 'oats']],
+  ['سویاں', ['seviyan', 'sewiyan', 'vermicelli']],
+  ['باسمتی چاول', ['basmati chawal', 'basmati rice']],
+  ['ٹوٹا چاول', ['tota chawal', 'broken rice']],
+  ['ثابت مسور', ['sabut masoor', 'whole masoor']],
+  ['ثابت مونگ', ['sabut moong', 'whole moong']],
+  ['لوبیا', ['lobia', 'lobiya', 'black eyed beans']],
+  ['چھولے', ['chole', 'cholay', 'kabuli chana', 'chhole']],
+  ['کالا چنا', ['kala chana', 'black chana']],
+  ['راجما', ['rajma', 'kidney beans']],
+  ['کوکنگ آئل', ['cooking oil packet', 'banaspati oil']],
+  ['سرسوں کا تیل', ['sarson ka tel', 'mustard oil']],
+  ['گڑ', ['gur', 'jaggery']],
+  ['خشک دودھ', ['khushk doodh', 'milk powder', 'powder milk']],
+  ['لال مرچ', ['laal mirch', 'red chili powder']],
+  ['کالی مرچ', ['kali mirch', 'black pepper']],
+  ['دھنیا', ['dhaniya', 'coriander']],
+  ['زیرہ', ['zeera', 'jeera', 'cumin']],
+  ['گرم مصالحہ', ['garam masala']],
+  ['بھوسا', ['bhoosa', 'bhusa', 'bhosa', 'fodder', 'straw']],
+  ['کھل', ['khal', 'oil cake', 'cattle cake']],
+  ['بنولہ', ['binola', 'banola', 'cotton seed']],
+  ['چوکر', ['chokar', 'bran']],
+  ['ونڈا', ['wanda', 'vanda', 'cattle feed']],
+  ['موم بتی', ['mom batti', 'candle']],
   ['پچھلا حساب', ['opening balance', 'pichla hisab', 'pichla hisaab', 'purana hisab']],
 ];
 
@@ -108,3 +139,22 @@ export function displayProduct(row, lang) {
 
 // Form ki suggestion list ke liye aam naam
 export const suggestionNames = () => ITEMS.filter(([ur]) => ur !== OPENING.ur).map(([, a]) => cap(a[0]));
+
+// Maal chunne ki list (form mein "▾" dabane par): gharoh ke hisaab se, sab Urdu mein.
+// Har naam ITEMS mein hona zaroori hai (unit test jaanchta hai).
+const GROUPS = [
+  ['pk_grain', ['آٹا', 'چاول', 'باسمتی چاول', 'ٹوٹا چاول', 'گندم', 'میدہ', 'سوجی', 'بیسن', 'مکئی', 'دلیہ', 'سویاں']],
+  ['pk_pulse', ['دال چنا', 'ماش', 'ماش کی دال', 'مسور کی دال', 'مونگ کی دال', 'ثابت مسور', 'ثابت مونگ', 'لوبیا', 'چھولے', 'کالا چنا', 'چنے', 'راجما']],
+  ['pk_daily', ['چینی', 'چائے پتی', 'گھی', 'ڈالڈا', 'کوکنگ آئل', 'تیل', 'سرسوں کا تیل', 'نمک', 'گڑ', 'دودھ', 'خشک دودھ', 'انڈے']],
+  ['pk_spice', ['لال مرچ', 'کالی مرچ', 'ہلدی', 'دھنیا', 'زیرہ', 'گرم مصالحہ', 'مصالحہ', 'لہسن', 'ادرک']],
+  ['pk_veg', ['آلو', 'پیاز', 'ٹماٹر']],
+  ['pk_gas', ['گیس', 'گیس سلنڈر', 'خالی سلنڈر', 'گیس ریفل', 'ریگولیٹر', 'گیس پائپ', 'چولہا', 'لائٹر', 'کوئلہ', 'لکڑی', 'مٹی کا تیل']],
+  ['pk_fodder', ['بھوسا', 'کھل', 'بنولہ', 'چوکر', 'ونڈا']],
+  ['pk_other', ['ماچس', 'صابن', 'سرف', 'بسکٹ', 'ڈبل روٹی', 'پانی', 'کولڈ ڈرنک', 'بیٹری', 'موم بتی']],
+];
+
+// [{key, items:[{ur, en}]}] - en = wohi roman naam jo database mein jata hai
+export const pickerGroups = () => GROUPS.map(([key, list]) => ({
+  key,
+  items: list.map((ur) => ({ ur, en: toEn.get(norm(ur)) || ur })),
+}));

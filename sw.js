@@ -1,6 +1,6 @@
 // App ki files phone mein rakhta hai taake app bina internet ke khul sake.
 // (Hisaab ka data hamesha internet se aata hai, yahan nahi rakha jata.)
-const CACHE = 'khata-v7';
+const CACHE = 'khata-v8';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/app.js', 'js/api.js', 'js/auth.js', 'js/billimage.js', 'js/statement.js', 'js/xlsx.js', 'js/pdf.js', 'js/config.js', 'js/customers.js', 'js/dashboard.js',

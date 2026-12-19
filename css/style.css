@@ -179,3 +179,18 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 @media (max-width: 380px) { html { font-size: 16px; } }
 
 .c-num .unit { font-size: .72rem; color: var(--green-dark); font-weight: 700; }
+
+/* ---------- maal ki list (v8) ---------- */
+.with-pick { display: flex; gap: 8px; align-items: stretch; }
+.with-pick input { flex: 1; min-width: 0; }
+.btn.pick-btn { flex: 0 0 56px; padding: 0; font-size: 1.5rem; background: #fff; color: var(--green-dark); border: 2px solid var(--green); }
+.dialog.picker { max-width: 460px; max-height: 85vh; padding: 14px; gap: 8px; }
+.picker-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.picker-head h2 { margin: 0; font-size: 1.2rem; }
+.picker-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+.picker-body h3 { margin: 14px 0 6px; font-size: 1rem; color: var(--green-dark); }
+.picker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.pick-item { min-height: 52px; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-size: 1.15rem; font-weight: 600; cursor: pointer; }
+.pick-item:active { background: var(--green-soft); border-color: var(--green); }
+.picker-head h2 { flex: 1; }
+.picker-head .btn { flex: 0 0 auto; width: auto; min-height: 44px; padding: 6px 16px; }

@@ -91,10 +91,11 @@ export async function allBills(customerId) {
 }
 
 export async function linesForBills(ids) {
+  // Har tukre ki saari lines (1000 se zyada ho to bhi poori) - pages mein mangwate hain
   let out = [];
   for (const part of chunk(ids)) {
-    out = out.concat(await rest('transactions', {
-      params: { select: '*', bill_id: `in.(${part.join(',')})`, is_deleted: 'eq.false', order: 'tx_date.asc,created_at.asc,id.asc', limit: 1000 },
+    out = out.concat(await fetchAll('transactions', {
+      select: '*', bill_id: `in.(${part.join(',')})`, is_deleted: 'eq.false', order: 'tx_date.asc,created_at.asc,id.asc',
     }));
   }
   return out;

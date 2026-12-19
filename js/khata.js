@@ -4,7 +4,7 @@ import { t, getLang } from './i18n.js';
 import { CONFIG } from './config.js';
 import { esc, topbar, page, field, loadingView, errorView, notFoundView, toast, guard, confirmBox, billLabel } from './ui.js';
 import { fmtMoney, fmtDate, fmtQty, todayISO, parseMoney, parseQty, lineTotal, LIMITS, normDigits } from './util.js';
-import { displayProduct, urduFor, suggestionNames } from './products.js';
+import { displayProduct, urduFor, suggestionNames, pickerGroups } from './products.js';
 import { billImage, safeFileName } from './billimage.js';
 import { UNITS, unitLabel, cleanUnit } from './units.js';
 
@@ -122,6 +122,26 @@ export async function khata(ctx, id) {
   });
 }
 
+// Maal chunne ka dialog. Wapas {ur, en} ya (band karne par) null.
+function pickItem(lang) {
+  return new Promise((resolve) => {
+    const root = document.getElementById('modal-root');
+    const groups = pickerGroups();
+    root.innerHTML = `<div class="overlay"><div class="dialog picker" role="dialog" aria-modal="true">
+      <div class="picker-head"><h2>${esc(t('pick_title'))}</h2><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button></div>
+      <div class="picker-body">${groups.map((g) => `<h3>${esc(t(g.key))}</h3><div class="picker-grid">${g.items.map((i) =>
+        `<button type="button" class="pick-item" data-en="${esc(i.en)}" data-ur="${esc(i.ur)}">${esc(lang === 'ur' ? i.ur : i.en)}</button>`).join('')}</div>`).join('')}</div>
+    </div></div>`;
+    const done = (v) => { root.innerHTML = ''; resolve(v); };
+    root.querySelector('[data-close]').onclick = () => done(null);
+    root.querySelector('.overlay').addEventListener('click', (ev) => {
+      if (ev.target.classList.contains('overlay')) return done(null);
+      const b = ev.target.closest('.pick-item');
+      if (b) done({ en: b.dataset.en, ur: b.dataset.ur });
+    });
+  });
+}
+
 // ---------- Mal likhein / Entry tabdeel ----------
 // customerId = naya bill, billId = is bill mein mal, txId = entry tabdeel
 export async function txForm(ctx, { customerId, billId, txId }) {
@@ -152,7 +172,7 @@ export async function txForm(ctx, { customerId, billId, txId }) {
     <p class="who" dir="auto">${esc(c.name)}${bill ? ` · ${esc(billLabel(bill))}` : ''}</p>
     <form id="f" class="card form" novalidate>
       ${field(t('f_date'), `<input id="date" type="date" value="${esc(tx?.tx_date || todayISO())}">`)}
-      ${field(`${t('f_product')} *`, `<input id="product" list="plist" dir="auto" maxlength="120" autocomplete="off" value="${esc(tx?.product_name)}">
+      ${field(`${t('f_product')} *`, `<div class="with-pick"><input id="product" list="plist" dir="auto" maxlength="120" autocomplete="off" value="${esc(tx?.product_name)}"><button type="button" class="btn pick-btn" id="pickbtn" aria-label="${esc(t('pick_btn'))}">▾</button></div>
         <datalist id="plist">${names.map((n) => `<option value="${esc(n)}"></option>`).join('')}</datalist>`)}
       ${field(t('f_product_ur'), `<input id="produr" dir="rtl" lang="ur" maxlength="120" autocomplete="off" value="${esc(tx?.product_name_ur)}">`)}
       ${field(t('f_unit'), `<select id="unit"><option value="">—</option>${UNITS.map(([k]) => `<option value="${k}" ${tx?.unit === k ? 'selected' : ''}>${esc(unitLabel(k, getLang()))}</option>`).join('')}</select>`)}
@@ -189,6 +209,17 @@ export async function txForm(ctx, { customerId, billId, txId }) {
     if (!urTouched) $v('produr').value = (h && h.ur) || urduFor(name) || '';
   });
   refreshTotal();
+
+  // "▾" dabane par maal ki list (Urdu mein): chunte hi naam, Urdu naam aur pichla rate bhar jata hai
+  document.getElementById('pickbtn').addEventListener('click', async () => {
+    const lang = getLang();
+    const picked = await pickItem(lang);
+    if (!picked) return;
+    $v('product').value = picked.en;
+    urTouched = false;
+    $v('product').dispatchEvent(new Event('input'));
+    $v('qty').focus();
+  });
 
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
