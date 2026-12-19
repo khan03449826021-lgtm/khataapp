@@ -8,6 +8,7 @@ import { toCSV, todayISO } from './util.js';
 import { showSetPin } from './auth.js';
 import { statementData, statementPdf, statementXlsx, summaryTable, summaryXlsx } from './statement.js';
 import { safeFileName } from './billimage.js';
+import { markBackup } from './backupnote.js';
 
 
 function summaryCSV(d) {
@@ -31,12 +32,13 @@ async function deliverBlob(blob, name, mode) {
     // Kuch browser .json share nahi karte: tab text file banakar bhejte hain
     if (!navigator.canShare({ files: [file] }) && /\.json$/.test(name)) file = new File([blob], `${name}.txt`, { type: 'text/plain' });
     if (navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: file.name }); toast(t('export_done')); return; } catch (e) {
-        if (e?.name === 'AbortError') return;
+      try { await navigator.share({ files: [file], title: file.name }); toast(t('export_done')); return true; } catch (e) {
+        if (e?.name === 'AbortError') return false;
       }
     }
   }
   saveBlob(blob, name);
+  return true;
 }
 
 async function deliver(kind, mode) {
@@ -57,7 +59,8 @@ async function deliver(kind, mode) {
   if (kind === 'summary-xlsx') return deliverBlob(summaryXlsx(d, lang), `khata-khulasa-${stamp}.xlsx`, mode);
   if (kind === 'summary') return deliverBlob(new Blob([summaryCSV(d)], { type: 'text/csv;charset=utf-8' }), `khata-khulasa-${stamp}.csv`, mode);
   const json = JSON.stringify({ exported_at: new Date().toISOString(), ...d }, null, 2);
-  return deliverBlob(new Blob([json], { type: 'application/json' }), `khata-backup-${stamp}.json`, mode);
+  const done = await deliverBlob(new Blob([json], { type: 'application/json' }), `khata-backup-${stamp}.json`, mode);
+  if (done) markBackup();
 }
 
 export async function settings(ctx) {

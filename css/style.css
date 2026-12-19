@@ -194,3 +194,7 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 .pick-item:active { background: var(--green-soft); border-color: var(--green); }
 .picker-head h2 { flex: 1; }
 .picker-head .btn { flex: 0 0 auto; width: auto; min-height: 44px; padding: 6px 16px; }
+
+/* ---------- backup yaad-dahani (v9) ---------- */
+.backup-note { display: block; background: #fff6e0; border: 2px solid #e0a800; color: #5a4300; text-decoration: none; font-weight: 600; line-height: 1.6; }
+.backup-note b { color: var(--green-dark); }

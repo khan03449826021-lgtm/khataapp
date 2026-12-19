@@ -4,6 +4,7 @@ import { t } from './i18n.js';
 import { esc, topbar, page, loadingView, errorView, mainActions, balanceHTML } from './ui.js';
 import { fmtMoney, matchCustomer, dashboardTotals, lastActivityPerCustomer, fmtLocalDate } from './util.js';
 import { listHTML } from './customers.js';
+import { markFirstUse, backupDue } from './backupnote.js';
 
 export async function dashboard(ctx) {
   ctx.show(loadingView(t('app_name')));
@@ -12,6 +13,8 @@ export async function dashboard(ctx) {
     [customers, activity] = await Promise.all([db.listCustomers(), db.recentActivity(100)]);
   } catch (e) { ctx.show(errorView(e, '#/')); return; }
 
+  markFirstUse();
+  const due = backupDue();
   const totals = dashboardTotals(customers);
   const byId = new Map(customers.map((c) => [c.id, c]));
   // Har customer sirf ek baar (uski sab se nayi entry ke hisaab se), 8 tak
@@ -32,6 +35,7 @@ export async function dashboard(ctx) {
     `<div class="card stat"><div class="stat-label">${esc(label)}</div><div class="stat-value ${cls}${String(value).length > 9 ? ' long' : ''}">${value}</div></div>`;
 
   ctx.show(page(`${topbar(t('app_name'), null, mainActions())}<main class="screen">
+    ${due ? `<a class="card backup-note" href="#/settings" id="backupnote">⚠️ ${esc(due.never ? t('backup_never', { n: due.days }) : t('backup_due', { n: due.days }))} <b>${esc(t('backup_now'))} ›</b></a>` : ''}
     <div class="stats">
       ${card(t('customers_count'), totals.count)}
       ${card(t('total_sale'), fmtMoney(totals.sale))}
